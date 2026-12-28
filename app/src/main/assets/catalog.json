@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "verifiedOn": {
+    "device": "OnePlus PHB110",
+    "os": "Android 16 (API 36, ColorOS)",
+    "apps": {
+      "com.tencent.mm": "8.0.81",
+      "com.eg.android.AlipayGphone": "12.12.62.8000",
+      "com.unionpay": "10.4.0"
+    }
+  },
+  "notes": [
+    "真机验证方法、证据与复现步骤见 docs/verify/task-2.4-device-verification.md",
+    "wheel: LEFT = 扫一扫集合，RIGHT = 码集合",
+    "launch 类型：INTENT = 显式 Intent（action + component + extras 字符串键值 + flags）；DEEPLINK = ACTION_VIEW + uri；SHORTCUT = LauncherApps.startShortcut（仅当本应用为默认桌面时可用）；launch=null 表示暂无可用直达方式",
+    "status: verified = 真机可直达；shortcut_only = 仅默认桌面模式可走快捷方式；macro_hint = 需用「命名 + 录制宏」补齐",
+    "fallbacks 按顺序在 launch 失败后尝试；OPEN_APP（打开应用首页）由 LaunchDispatcher 统一兜底"
+  ],
+  "entries": [
+    {
+      "id": "wechat_scan",
+      "wheel": "LEFT",
+      "appName": "微信",
+      "packageName": "com.tencent.mm",
+      "label": "扫一扫",
+      "icon": "app",
+      "status": "verified",
+      "launch": {
+        "type": "INTENT",
+        "action": "com.tencent.mm.ui.ShortCutDispatchAction",
+        "component": "com.tencent.mm/com.tencent.mm.ui.LauncherUI",
+        "extras": { "LauncherUI.Shortcut.LaunchType": "launch_type_scan_qrcode" },
+        "flags": ["FLAG_ACTIVITY_NEW_TASK", "FLAG_ACTIVITY_CLEAR_TOP"]
+      },
+      "fallbacks": [
+        { "type": "SHORTCUT", "shortcutId": "launch_type_scan_qrcode" }
+      ],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "ok",
+        "evidence": "显式 Intent 启动后前台为 com.tencent.mm/.plugin.scanner.ui.BaseScanUI 并持续 ≥8s",
+        "note": "等价于微信 8.0.81 长按快捷方式 launch_type_scan_qrcode（原始 extras 为 PersistableBundle，普通 String extra 同样被识别）。对照：LaunchType=launch_type_invalid_xyz 时仅停在 com.tencent.mm/.ui.LauncherUI。weixin://scanqrcode 与 weixin://dl/scan 均不可用"
+      }
+    },
+    {
+      "id": "alipay_scan",
+      "wheel": "LEFT",
+      "appName": "支付宝",
+      "packageName": "com.eg.android.AlipayGphone",
+      "label": "扫一扫",
+      "icon": "app",
+      "status": "verified",
+      "launch": {
+        "type": "DEEPLINK",
+        "uri": "alipays://platformapi/startapp?saId=10000007"
+      },
+      "fallbacks": [
+        { "type": "DEEPLINK", "uri": "alipays://platformapi/startapp?appId=10000007&sourceId=scan3dtouch" },
+        { "type": "SHORTCUT", "shortcutId": "1001" }
+      ],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "ok",
+        "evidence": "前台为 com.eg.android.AlipayGphone/com.alipay.mobile.scan.as.main.MainCaptureActivity",
+        "note": "备用 URI 为支付宝长按快捷方式 1001（KEY_SCHEME）原样参数，同样进入 MainCaptureActivity"
+      }
+    },
+    {
+      "id": "unionpay_scan",
+      "wheel": "LEFT",
+      "appName": "云闪付",
+      "packageName": "com.unionpay",
+      "label": "扫一扫",
+      "icon": "app",
+      "status": "shortcut_only",
+      "marker": "SHORTCUT_ONLY",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "shortcutRef": {
+        "shortcutId": "id0",
+        "shortLabel": "扫一扫",
+        "intentAction": "android.intent.action.VIEW",
+        "component": "com.unionpay/com.unionpay.activity.UPActivity3DTouch",
+        "extras": { "shortcur_extra": "{\"chName\":\"扫一扫\",\"dest\":\"/upwallet/scan\",\"icon\":0,\"select\":\"0\",\"type\":\"native\"}" }
+      },
+      "verification": {
+        "date": "2026-12-28",
+        "result": "blocked",
+        "evidence": "显式 Intent 启动 UPActivity3DTouch 抛 SecurityException: not exported；普通 App 调 LauncherApps.getShortcuts 抛 SecurityException: Caller can't access shortcut information（已允许「使用情况访问」后仍如此）",
+        "note": "仅当本应用为默认桌面（HOME role）时可经 LauncherApps 读取/启动该快捷方式。复测：upwallet:// 只打开云闪付首页；uppaywallet:// 落到 UPActivityScanCodePayEntry（公交地铁乘车码页）但整页被加载遮罩卡住无法交互；从云闪付首页点「扫一扫」进入的 UPActivityScan 未导出（显式 Intent 抛 SecurityException），不采用任何直达参数"
+      }
+    },
+    {
+      "id": "wechat_paycode",
+      "wheel": "RIGHT",
+      "appName": "微信",
+      "packageName": "com.tencent.mm",
+      "label": "收付款",
+      "icon": "app",
+      "status": "verified",
+      "launch": {
+        "type": "INTENT",
+        "action": "com.tencent.mm.ui.ShortCutDispatchAction",
+        "component": "com.tencent.mm/com.tencent.mm.ui.LauncherUI",
+        "extras": { "LauncherUI.Shortcut.LaunchType": "launch_type_offline_wallet" },
+        "flags": ["FLAG_ACTIVITY_NEW_TASK", "FLAG_ACTIVITY_CLEAR_TOP"]
+      },
+      "fallbacks": [
+        { "type": "SHORTCUT", "shortcutId": "launch_type_offline_wallet" }
+      ],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "ok",
+        "evidence": "前台为 com.tencent.mm/.framework.app.UIPageFragmentActivity（FLAG_SECURE 页面，截图全黑、uiautomator 无文本）；对照无效 LaunchType 停在 .ui.LauncherUI",
+        "note": "等价于微信长按快捷方式 launch_type_offline_wallet（收付款）。页面含付款码，受 FLAG_SECURE 保护"
+      }
+    },
+    {
+      "id": "alipay_paycode",
+      "wheel": "RIGHT",
+      "appName": "支付宝",
+      "packageName": "com.eg.android.AlipayGphone",
+      "label": "付款码",
+      "icon": "app",
+      "status": "verified",
+      "launch": {
+        "type": "DEEPLINK",
+        "uri": "alipays://platformapi/startapp?appId=20000056"
+      },
+      "fallbacks": [
+        { "type": "SHORTCUT", "shortcutId": "1002" }
+      ],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "ok",
+        "evidence": "前台为 com.eg.android.AlipayGphone/com.alipay.mobile.onsitepay.merge.OnsitepayActivity；UI 文本含「收付款」「向商家付款」「收钱」「碰一下」「分期付款码」「转账」",
+        "note": "与支付宝长按快捷方式 1002（KEY_APP_ID=20000056）一致"
+      }
+    },
+    {
+      "id": "alipay_ride",
+      "wheel": "RIGHT",
+      "appName": "支付宝",
+      "packageName": "com.eg.android.AlipayGphone",
+      "label": "乘车码",
+      "icon": "app",
+      "status": "verified",
+      "launch": {
+        "type": "DEEPLINK",
+        "uri": "alipays://platformapi/startapp?saId=200011235"
+      },
+      "fallbacks": [
+        { "type": "SHORTCUT", "shortcutId": "20002047" }
+      ],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "ok_indirect",
+        "evidence": "启动后前台为 com.eg.android.AlipayGphone/com.alipay.android.phone.xriver.bundlex.CSGAPushActivity（FLAG_SECURE）；与桌面固定快捷方式「支付宝乘车码」(shortcutId=20002047) 的落点一致",
+        "note": "saId=200011235 来自公开收录的支付宝乘车码参数，已在 alipays:// 下实测可达；因页面受 FLAG_SECURE 保护无法读取页面文字，按落点一致性判定通过"
+      }
+    },
+    {
+      "id": "wechat_ride",
+      "wheel": "RIGHT",
+      "appName": "微信",
+      "packageName": "com.tencent.mm",
+      "label": "乘车码",
+      "icon": "app",
+      "status": "macro_hint",
+      "marker": "MACRO_HINT",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "blocked",
+        "evidence": "微信 8.0.81 长按快捷方式仅 launch_type_scan_qrcode / launch_type_offline_wallet / launch_type_my_qrcode，没有乘车码；weixin://scanqrcode 启动即退回桌面、weixin://dl/scan 落到「当前页面无法访问」webview",
+        "note": "需用自定义命名 + 无障碍宏补齐"
+      }
+    },
+    {
+      "id": "unionpay_paycode",
+      "wheel": "RIGHT",
+      "appName": "云闪付",
+      "packageName": "com.unionpay",
+      "label": "收付款",
+      "icon": "app",
+      "status": "shortcut_only",
+      "marker": "SHORTCUT_ONLY",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "shortcutRef": {
+        "shortcutId": "id1",
+        "shortLabel": "收付款",
+        "intentAction": "android.intent.action.VIEW",
+        "component": "com.unionpay/com.unionpay.activity.UPActivity3DTouch",
+        "extras": { "shortcur_extra": "{\"chName\":\"收付款\",\"dest\":\"/up_payment/qrCode\",\"icon\":0,\"select\":\"0\",\"type\":\"native\"}" }
+      },
+      "verification": {
+        "date": "2026-12-28",
+        "result": "blocked",
+        "evidence": "UPActivity3DTouch 未导出，显式 Intent 被 SecurityException 拒绝；普通 App 无法读取/启动该快捷方式",
+        "note": "仅默认桌面模式可走 SHORTCUT；普通模式需用宏。复测：从云闪付首页点「收付款」进入的 UPActivityPaymentQrCodeOutNew 未导出（显式 Intent 抛 SecurityException）"
+      }
+    },
+    {
+      "id": "unionpay_ride",
+      "wheel": "RIGHT",
+      "appName": "云闪付",
+      "packageName": "com.unionpay",
+      "label": "乘车码",
+      "icon": "app",
+      "status": "shortcut_only",
+      "marker": "SHORTCUT_ONLY",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "shortcutRef": {
+        "shortcutId": "id2",
+        "shortLabel": "出行",
+        "intentAction": "android.intent.action.VIEW",
+        "component": "com.unionpay/com.unionpay.activity.UPActivity3DTouch",
+        "extras": { "shortcur_extra": "{\"chName\":\"出行\",\"dest\":\"rnhtmlridingcode\",\"icon\":0,\"select\":\"0\",\"type\":\"rn\"}" }
+      },
+      "verification": {
+        "date": "2026-12-28",
+        "result": "blocked",
+        "evidence": "云闪付长按快捷方式 id2 标签为「出行」(dest=rnhtmlridingcode)，指向未导出的 UPActivity3DTouch；普通 App 无法读取/启动",
+        "note": "仅默认桌面模式可走 SHORTCUT；普通模式需用宏。复测：uppaywallet:// 可落到 UPActivityScanCodePayEntry（公交地铁乘车码页可见）但被加载遮罩卡住、点击无响应；从首页点「出行」的 UPActivityReactNative 本机同样卡加载且未导出，不采用"
+      }
+    },
+    {
+      "id": "alipay_medical",
+      "wheel": "RIGHT",
+      "appName": "支付宝",
+      "packageName": "com.eg.android.AlipayGphone",
+      "label": "医保码",
+      "icon": "app",
+      "status": "macro_hint",
+      "marker": "MACRO_HINT",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "not_tested",
+        "evidence": "任务 2.4 未覆盖，无已验证直达参数",
+        "note": "用自定义命名 + 无障碍宏补齐，或后续真机验证后回填"
+      }
+    },
+    {
+      "id": "wechat_medical",
+      "wheel": "RIGHT",
+      "appName": "微信",
+      "packageName": "com.tencent.mm",
+      "label": "医保码",
+      "icon": "app",
+      "status": "macro_hint",
+      "marker": "MACRO_HINT",
+      "fallback": "MACRO_HINT",
+      "launch": null,
+      "fallbacks": [],
+      "verification": {
+        "date": "2026-12-28",
+        "result": "not_tested",
+        "evidence": "任务 2.4 未覆盖，微信无医保码长按快捷方式",
+        "note": "用自定义命名 + 无障碍宏补齐，或后续真机验证后回填"
+      }
+    }
+  ]
+}

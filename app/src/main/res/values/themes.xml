@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SaoMa" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/saoma_window_bg</item>
+    </style>
+
+    <!-- Android 12+ 及 androidx core-splashscreen 兼容 Splash：深蓝品牌底 + 圆角标；结束后切回 Theme.SaoMa -->
+    <style name="Theme.SaoMa.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/saoma_ink_deep</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.SaoMa</item>
+    </style>
+</resources>

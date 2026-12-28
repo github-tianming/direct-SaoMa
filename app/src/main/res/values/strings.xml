@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">扫！码！</string>
+    <string name="scaffold_ready">脚手架已就绪 · 双半轮盘界面开发中</string>
+    <string name="accessibility_service_label">扫！码！宏录制</string>
+    <string name="accessibility_service_description">用于「扫！码！」的宏录制与回放：仅在你主动录制时记录点击、滚动与页面切换，并在回放时执行；不采集密码与验证码文本。</string>
+</resources>
